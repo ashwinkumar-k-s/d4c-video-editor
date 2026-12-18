@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self' blob: data:; connect-src 'self' blob: data:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+  <title>D4C – simple video editor</title>
+  <meta name="description" content="A simple, fast video editor that runs in your browser. Your files never leave your computer.">
+  <meta name="theme-color" content="#020604">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23071A14'/%3E%3Cpath d='M12 9l12 7-12 7z' fill='%23ff5c8a'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="fonts.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="mobile.css">
+  <script type="module" src="js/mobile.js"></script>
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <!-- Hand-drawn floral pieces, reused around the page -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="rose" viewBox="0 0 120 120">
+      <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path class="leaf" d="M8 116 C26 96 38 80 58 62" stroke-width="2"/>
+        <path class="leaf fillleaf" d="M28 96 C14 88 12 74 20 66 C30 70 34 84 28 96 Z" stroke-width="1.6"/>
+        <path class="leaf" d="M28 96 C24 86 22 78 20 66" stroke-width="1"/>
+        <path class="leaf fillleaf" d="M44 78 C48 64 60 58 70 62 C66 74 56 80 44 78 Z" stroke-width="1.6"/>
+        <path class="leaf" d="M44 78 C54 72 62 66 70 62" stroke-width="1"/>
+        <path class="petal fillpetal" d="M56 50 C50 36 58 22 72 22 C80 14 96 18 98 30 C108 36 106 52 96 58 C92 70 74 72 66 64 C56 64 52 56 56 50 Z" stroke-width="2"/>
+        <path class="petal" d="M66 54 C60 44 66 34 76 34 C86 32 92 40 88 48 C86 56 76 60 70 56" stroke-width="1.8"/>
+        <path class="petal" d="M72 48 C70 42 76 38 80 41 C84 44 82 50 77 50" stroke-width="1.6"/>
+        <path class="petal" d="M62 30 C68 26 74 28 76 34 M92 30 C96 36 96 42 92 46 M60 60 C66 64 74 64 80 60" stroke-width="1.4"/>
+      </g>
+    </symbol>
+    <symbol id="bloom" viewBox="0 0 20 20">
+      <g fill="none" stroke-width="1.6">
+        <path class="petal fillpetal" d="M10 2 C13 5 13 7 10 9 C7 7 7 5 10 2 Z M18 10 C15 13 13 13 11 10 C13 7 15 7 18 10 Z M10 18 C7 15 7 13 10 11 C13 13 13 15 10 18 Z M2 10 C5 7 7 7 9 10 C7 13 5 13 2 10 Z"/>
+        <circle class="leaf" cx="10" cy="10" r="1.4"/>
+      </g>
+    </symbol>
+    <symbol id="flourish" viewBox="0 0 120 14">
+      <g fill="none" stroke-linecap="round">
+        <path class="leaf" d="M2 7 H86 C96 7 100 2 108 2" stroke-width="1"/>
+        <path class="leaf fillleaf" d="M60 7 C63 2 69 1 71 3 C68 7 64 8 60 7 Z M74 7 C77 12 83 13 85 11 C82 7 78 6 74 7 Z" stroke-width="1"/>
+        <circle class="petal fillpetal" cx="112" cy="5" r="3.2" stroke-width="1.2"/>
+      </g>
+    </symbol>
+    <symbol id="vine" viewBox="0 0 240 36">
+      <g fill="none" stroke-linecap="round">
+        <path class="leaf" d="M2 26 C40 6 70 34 110 18 C150 2 180 30 238 14" stroke-width="1.6"/>
+        <path class="leaf fillleaf" d="M40 15 C44 6 54 4 58 8 C54 15 46 18 40 15 Z M86 26 C92 32 102 32 104 26 C98 22 90 22 86 26 Z M150 9 C156 2 166 2 168 7 C162 12 155 13 150 9 Z M196 24 C202 30 212 30 214 24 C208 19 200 19 196 24 Z" stroke-width="1.2"/>
+        <circle class="petal fillpetal" cx="124" cy="13" r="5" stroke-width="1.4"/>
+        <path class="petal" d="M121 12 C123 10 126 11 126 14" stroke-width="1.2"/>
+      </g>
+    </symbol>
+  </svg>
+
+  <header class="topbar cell">
+    <div class="brand">
+      <svg class="brand-rose"><use href="#rose"/></svg>
+      <div class="brand-text"><span class="brand-name">D4C</span><button id="tagline" class="tagline" title="Another tagline"></button></div>
+    </div>
+    <div class="flora garland" data-flora="garland"></div>
+    <div class="top-actions">
+      <button id="undo" class="icon-btn" title="Undo (Ctrl+Z)" aria-label="Undo" data-icon="undo"></button>
+      <button id="redo" class="icon-btn" title="Redo (Ctrl+Shift+Z)" aria-label="Redo" data-icon="redo"></button>
+      <div class="cp-wrap">
+        <button id="cp-btn" class="icon-btn" title="Checkpoints: save this version and come back to it" aria-label="Checkpoints" aria-expanded="false" data-icon="bookmark"></button>
+        <div id="cp-panel" class="cp-panel cell" hidden>
+          <h2 class="cell-h"><svg class="bloom"><use href="#bloom"/></svg>Checkpoints</h2>
+          <form id="cp-form" class="cp-form">
+            <input id="cp-name" type="text" placeholder="Name this version" maxlength="40" aria-label="Checkpoint name">
+            <button class="btn primary" type="submit">Save</button>
+          </form>
+          <ul id="cp-list"></ul>
+          <p class="note">Kept until you close this tab.</p>
+        </div>
+      </div>
+      <button id="export-btn" class="btn primary" data-icon="upload">Export</button>
+    </div>
+  </header>
+
+  <main class="floor">
+    <aside class="col left">
+      <section class="cell import-cell">
+        <button id="import-btn" class="btn primary block" data-icon="download">Import</button>
+        <input id="file-input" type="file" multiple accept="video/*,image/*,audio/*,.ttf,.otf,.woff,.woff2" hidden>
+        <div class="flora sprig" data-flora="sprig"></div>
+      </section>
+      <section class="cell files-cell">
+        <h2 class="cell-h"><svg class="bloom"><use href="#bloom"/></svg>Your files<svg class="flourish" preserveAspectRatio="xMaxYMid meet"><use href="#flourish"/></svg></h2>
+        <div id="library"></div>
+        <div class="flora trail" data-flora="trail"></div>
+      </section>
+      <section class="cell meta-cell">
+        <h2 class="cell-h"><svg class="bloom"><use href="#bloom"/></svg>File info<svg class="flourish" preserveAspectRatio="xMaxYMid meet"><use href="#flourish"/></svg></h2>
+        <dl id="meta"></dl>
+      </section>
+    </aside>
+
+    <section class="cell stage-cell">
+      <div class="flora climb" data-flora="climb"></div>
+      <div class="flora droop" data-flora="droop"></div>
+      <div class="stage-area">
+        <div id="stage-wrap">
+          <canvas id="stage"></canvas>
+          <canvas id="overlay"></canvas>
+        </div>
+        <div id="empty-stage">
+          <svg class="empty-rose"><use href="#rose"/></svg>
+          <p>Add a video, photo or song to begin</p>
+          <button id="empty-import" class="btn primary" data-icon="download">Import</button>
+        </div>
+      </div>
+      <div class="transport">
+        <button id="to-start" class="icon-btn" title="Go to start" aria-label="Go to start" data-icon="start"></button>
+        <button id="play" class="icon-btn play" aria-label="Play"></button>
+        <span id="time">0:00.0 / 0:00.0</span>
+        <label class="safe-label" title="Safe zone: where app buttons cover a tall video"><span>Safe zone</span>
+          <select id="safe-zone" class="select mini">
+            <option value="off">Off</option>
+            <option value="reels">Reels</option>
+            <option value="shorts">Shorts</option>
+            <option value="tiktok">TikTok</option>
+          </select>
+        </label>
+      </div>
+    </section>
+
+    <aside class="col right" id="side"></aside>
+  </main>
+
+  <section class="cell timeline">
+    <div class="flora tl-flora" data-flora="climb"></div>
+    <div class="flora tl-runner" data-flora="runner"></div>
+    <div class="tl-toolbar" role="toolbar" aria-label="Tools">
+      <div class="tool-group">
+        <button id="add-video-track" class="tool" data-icon="addVideo" title="Add a video layer (goes on top)"><span>Video layer</span></button>
+        <button id="add-audio-track" class="tool" data-icon="addAudio" title="Add an audio layer"><span>Audio layer</span></button>
+      </div>
+      <div class="tool-group">
+        <button class="tool" data-tool="select" data-icon="cursor" title="Pick and move (V)"><span>Pick</span></button>
+        <button class="tool" data-tool="pen" data-icon="pen" title="Draw freely (P)"><span>Draw</span></button>
+        <button class="tool" data-tool="arrow" data-icon="arrow" title="Arrow (A)"><span>Arrow</span></button>
+        <button class="tool" data-tool="rect" data-icon="rect" title="Box"><span>Box</span></button>
+        <button class="tool" data-tool="ellipse" data-icon="ellipse" title="Circle"><span>Circle</span></button>
+      </div>
+      <div id="draw-opts" class="tool-group" hidden>
+        <div id="swatches"></div>
+        <input id="draw-color" type="color" value="#ff3b30" title="Any colour" aria-label="Pen colour">
+        <label class="mini-label" title="Line thickness">Line <input id="draw-size" type="range" min="2" max="30" value="6"></label>
+      </div>
+      <div class="tool-group">
+        <button id="add-text" class="tool" data-icon="text" title="Add text (T)"><span>Text</span></button>
+        <button id="split" class="tool" data-icon="split" title="Cut at the white line (S)"><span>Cut</span></button>
+        <button id="duplicate" class="tool" data-icon="copy" title="Copy (Ctrl+D)"><span>Copy</span></button>
+        <button id="delete" class="tool" data-icon="trash" title="Delete (Del)"><span>Delete</span></button>
+      </div>
+      <div class="flora tool-vine" data-flora="runner"></div>
+      <div class="tool-group">
+        <label class="mini-label" title="Zoom the timeline"><span data-icon="search"></span><input id="zoom" type="range" min="10" max="400" value="80" aria-label="Timeline zoom"></label>
+      </div>
+    </div>
+    <div id="tl-scroll">
+      <div id="tl-content">
+        <div class="tl-row ruler-row"><div class="tl-head corner"></div><div id="ruler"></div></div>
+        <div id="tl-rows"></div>
+        <div id="playhead"><span class="knob"></span></div>
+        <div id="tl-empty"><svg class="bloom"><use href="#bloom"/></svg>Drop files here</div>
+      </div>
+    </div>
+  </section>
+
+  <div id="export-modal" class="modal" hidden>
+    <div class="modal-box cell">
+      <svg class="vine" aria-hidden="true"><use href="#vine"/></svg>
+      <h2>Export</h2>
+      <svg class="corner-rose modal-rose" aria-hidden="true"><use href="#rose"/></svg>
+      <p id="export-info" class="muted"></p>
+      <ul id="preflight"></ul>
+      <div class="progress"><div id="export-bar"></div></div>
+      <p id="export-status"></p>
+      <label class="check"><input id="export-listen" type="checkbox"> Play sound while exporting</label>
+      <div id="export-done" hidden>
+        <a id="export-link" hidden></a>
+        <button id="export-again" class="btn primary" data-icon="upload">Save again</button>
+      </div>
+      <div class="btn-row end">
+        <button id="export-cancel" class="btn">Close</button>
+        <button id="export-start" class="btn primary">Start</button>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

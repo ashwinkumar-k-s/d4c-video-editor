@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="D4C" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/d4c_void</item>
+        <item name="android:colorPrimary">@color/d4c_cell</item>
+        <item name="android:colorAccent">@color/d4c_rose</item>
+        <item name="android:statusBarColor">@color/d4c_void</item>
+        <item name="android:navigationBarColor">@color/d4c_void</item>
+    </style>
+    <color name="d4c_void">#020604</color>
+    <color name="d4c_cell">#071A14</color>
+    <color name="d4c_rose">#FF5C8A</color>
+</resources>
