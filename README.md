@@ -1,8 +1,10 @@
 # D4C 🌹
 *A light, fast video editor for quick small videos, in your browser and on Android.*
 
-![D4C on desktop](screenshots/d4c-web.png)
-![D4C on phone](screenshots/d4c-phone.png)
+< p align="center">
+  < img src="screenshots/d4c-web.png" width="68%">
+  < img src="screenshots/d4c-phone.png" width="22%">
+< /p>
 
 D4C is for people who just want a short clip done: a Reel, a Story, a meme. It skips the clutter and the pain points of heavier editors. Everything runs on your device. Nothing is uploaded, and nothing is stored.
 
